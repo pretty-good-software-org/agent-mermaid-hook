@@ -16,14 +16,36 @@ targets=(
   "bun-linux-x64:linux-x64"
 )
 
-for entry in "${targets[@]}"; do
-  target="${entry%%:*}"
-  suffix="${entry##*:}"
+build_target() {
+  local name="$1"
+  local out="$2"
+  local entry="$3"
+  local target="${entry%%:*}"
+  local suffix="${entry##*:}"
+
   stage="$(mktemp -d)"
+  trap 'rm -rf "$stage"' EXIT
+
   bun build ./src/cli.ts --compile --target="$target" --outfile "$stage/$name"
   tar -C "$stage" -czf "$out/$name-$suffix.tar.gz" "$name"
-  rm -rf "$stage"
-done
+}
+export -f build_target
 
-(cd "$out" && shasum -a 256 ./*.tar.gz > SHA256SUMS)
+cpus="$(getconf _NPROCESSORS_ONLN 2>/dev/null || nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"
+max_jobs="${#targets[@]}"
+jobs=$((cpus < max_jobs ? cpus : max_jobs))
+if ((jobs < 1)); then
+  jobs=1
+fi
+
+# Positional arguments are expanded by the child bash process.
+# shellcheck disable=SC2016
+printf '%s\n' "${targets[@]}" \
+  | xargs -n 1 -P "$jobs" bash -euo pipefail -c 'build_target "$1" "$2" "$3"' _ "$name" "$out"
+
+(
+  cd "$out"
+  export LC_ALL=C
+  shasum -a 256 ./*.tar.gz > SHA256SUMS
+)
 ls -l "$out"
