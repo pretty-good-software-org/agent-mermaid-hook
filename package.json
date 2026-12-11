@@ -42,6 +42,9 @@
     "prettier": "3.9.9",
     "cspell": "10.3.4"
   },
+  "overrides": {
+    "minimatch": "11.0.12"
+  },
   "engines": {
     "bun": ">=1.1"
   }
