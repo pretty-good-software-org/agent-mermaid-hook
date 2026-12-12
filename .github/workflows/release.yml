@@ -8,11 +8,7 @@ on:
     tags:
       - "v*"
 
-permissions:
-  attestations: write
-  contents: write
-  id-token: write
-  packages: read
+permissions: {}
 
 # Serialize runs per ref: a release must never be cancelled mid-publish,
 # and two releases must not interleave either.
@@ -24,8 +20,16 @@ jobs:
   release:
     name: Release
     runs-on: ubuntu-24.04-arm
+    permissions:
+      artifact-metadata: write
+      attestations: write
+      contents: write
+      id-token: write
+      packages: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v5
+        with:
+          persist-credentials: false
       # Disable mise cache on tag-triggered release builds to prevent cache poisoning.
       - uses: jdx/mise-action@c2a87611a18de5b3828c5652fe268e992400cb5c # v4.3.0
         with:
@@ -57,7 +61,20 @@ jobs:
             --title "${GITHUB_REF_NAME}" \
             --notes-file "${RELEASE_NOTES_FILE}" \
             dist/release/*
-      - name: Attest release archives
-        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4
+      - name: Generate SPDX SBOM
+        uses: anchore/sbom-action@66cbf4bc1f1c0d2edc94016e65bc221b6bb0ad6c # v0.24.3
+        with:
+          format: spdx-json
+          output-file: sbom.spdx.json
+          upload-artifact: false
+          upload-release-assets: false
+      - name: Attest SLSA build provenance
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
           subject-path: dist/release/*.tar.gz
+      - name: Attest SPDX SBOM
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: dist/release/*.tar.gz
+          predicate-type: https://spdx.dev/Document
+          predicate-path: sbom.spdx.json
