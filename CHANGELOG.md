@@ -7,7 +7,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 [Changie](https://github.com/miniscruff/changie).
 
 ## [v0.4.1] - 2026-12-18
+
 ### Security
+
 - Update zod to 4.6.6 so oversized hook input cannot exhaust memory during validation (GHSA-mrhx-c7xc-m3w5).
 
 ## [v0.4.0] - 2026-09-15
