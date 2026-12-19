@@ -12,16 +12,16 @@ compile = false
 
 [tools]
 cocogitto = "6.5.0"
-actionlint = "1.7.11"
+actionlint = "1.7.12"
 yamllint = "1.38.0"
-rumdl = "0.2.38"
+rumdl = "v0.4.2"
 "pipx:pre-commit-hooks" = "6.0.0"
-python = "3.10.18"
-uv = "0.11.26"
+python = "3.15.3"
+uv = "0.13.15"
 
 # TypeScript CLI additions
-bun = "1.4.2"
-"github:miniscruff/changie" = "1.25.0"
+bun = "1.4.5"
+"github:miniscruff/changie" = "v1.27.0"
 
 [env]
 # uv must use the exact Python runtime selected and locked by Mise.
