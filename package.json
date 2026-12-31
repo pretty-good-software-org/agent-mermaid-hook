@@ -43,7 +43,7 @@
     "cspell": "10.3.4"
   },
   "overrides": {
-    "minimatch": "11.0.12"
+    "minimatch": "11.0.25"
   },
   "engines": {
     "bun": ">=1.1"
